@@ -264,6 +264,7 @@ public class Desk extends Activity {
     AlertDialog d =
         new AlertDialog.Builder(this)
             .setView(scroll)
+            .setNeutralButton("업데이트 확인", (dialog, which) -> checkUpdate())
             .setNegativeButton("취소", null)
             .setPositiveButton("저장", null)
             .create();
@@ -312,5 +313,103 @@ public class Desk extends Activity {
                 toast("주소, 갱신 간격과 절전 시간을 확인하세요");
               }
             });
+  }
+
+  void checkUpdate() {
+    String server = base();
+    if (!server.startsWith("https://")) {
+      toast("저장된 HTTPS 주소가 필요합니다");
+      return;
+    }
+    new Thread(
+            () -> {
+              try {
+                JSONObject release = new JSONObject(read(server + "/release.json"));
+                int version = release.getInt("code");
+                if (version
+                    <= getPackageManager().getPackageInfo(getPackageName(), 0).versionCode) {
+                  runOnUiThread(() -> toast("최신 버전입니다"));
+                  return;
+                }
+                String sha = release.getString("sha256");
+                String message = release.getString("version") + "\n" + release.getString("notes");
+                runOnUiThread(
+                    () -> {
+                      if (isFinishing()) return;
+                      new AlertDialog.Builder(this)
+                          .setTitle("업데이트 설치")
+                          .setMessage(message)
+                          .setNegativeButton("취소", null)
+                          .setPositiveButton("다운로드 및 설치", (d, k) -> install(server, version, sha))
+                          .show();
+                    });
+              } catch (Exception e) {
+                runOnUiThread(() -> toast("업데이트 확인 실패"));
+              }
+            })
+        .start();
+  }
+
+  void install(String server, int version, String sha) {
+    new Thread(
+            () -> {
+              try {
+                File dir = getExternalFilesDir(null);
+                if (dir == null) throw new IOException();
+                File file = new File(dir, "Carta.apk");
+                HttpURLConnection c =
+                    (HttpURLConnection) new URL(server + "/Carta.apk").openConnection();
+                c.setConnectTimeout(8000);
+                c.setReadTimeout(20000);
+                c.setInstanceFollowRedirects(false);
+                java.security.MessageDigest digest =
+                    java.security.MessageDigest.getInstance("SHA-256");
+                try {
+                  if (c.getResponseCode() != 200) throw new IOException();
+                  InputStream in = c.getInputStream();
+                  FileOutputStream out = new FileOutputStream(file);
+                  try {
+                    byte[] buf = new byte[4096];
+                    int total = 0, n;
+                    while ((n = in.read(buf)) != -1) {
+                      if ((total += n) > 2000000) throw new IOException();
+                      digest.update(buf, 0, n);
+                      out.write(buf, 0, n);
+                    }
+                  } finally {
+                    out.close();
+                    in.close();
+                  }
+                } finally {
+                  c.disconnect();
+                }
+                String hash =
+                    String.format(Locale.US, "%064x", new java.math.BigInteger(1, digest.digest()));
+                android.content.pm.PackageManager pm = getPackageManager();
+                android.content.pm.PackageInfo apk = pm.getPackageArchiveInfo(file.getPath(), 64);
+                if (!hash.equals(sha)
+                    || apk == null
+                    || apk.versionCode != version
+                    || !getPackageName().equals(apk.packageName)
+                    || apk.signatures == null
+                    || !Arrays.equals(
+                        apk.signatures, pm.getPackageInfo(getPackageName(), 64).signatures))
+                  throw new IOException();
+                runOnUiThread(
+                    () -> {
+                      try {
+                        startActivity(
+                            new Intent(Intent.ACTION_VIEW)
+                                .setDataAndType(
+                                    Uri.fromFile(file), "application/vnd.android.package-archive"));
+                      } catch (Exception e) {
+                        toast("설치 화면을 열 수 없습니다");
+                      }
+                    });
+              } catch (Exception e) {
+                runOnUiThread(() -> toast("다운로드 또는 서명 검증 실패"));
+              }
+            })
+        .start();
   }
 }

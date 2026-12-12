@@ -12,3 +12,4 @@ legacy/build.sh
 **/public/*.apk*
 **/public/release.json
 test-results
+**/public/download.html
