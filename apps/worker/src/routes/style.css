@@ -1,0 +1,6 @@
+body{margin:0;background:#e5e5e5;font:16px system-ui;color:#111}
+header{background:white;padding:16px 3%;display:flex;gap:16px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #aaa}
+strong{font-size:21px;margin-right:auto}
+a,select,input{color:inherit;accent-color:black;font:inherit}
+main{margin:24px auto;background:white}
+svg{display:block;font-family:Arial,'Apple SD Gothic Neo',sans-serif;font-variant-numeric:tabular-nums}
