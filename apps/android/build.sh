@@ -30,3 +30,4 @@ build(){
  cp "$dir/$1.apk" "$out/$1.apk"
 }
 build Carta AndroidManifest.xml Desk.java
+build Probe Probe.xml Probe.java
