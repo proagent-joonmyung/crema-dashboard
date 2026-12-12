@@ -21,7 +21,7 @@ build(){
  local dir="$tmp/$1"
  mkdir -p "$dir/classes"
  cp "$2" "$dir/AndroidManifest.xml"
- javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$jar" -d "$dir/classes" "$3"
+ javac -encoding UTF-8 -source 8 -target 8 -classpath "$jar" -d "$dir/classes" "$3"
  "$tools/d8" --min-api 14 --lib "$jar" --output "$dir" "$dir"/classes/app/crema/*/*.class
  "$tools/aapt" package -f -M "$dir/AndroidManifest.xml" -I "$jar" -F "$dir/base.apk"
  zip -qj "$dir/base.apk" "$dir/classes.dex"
