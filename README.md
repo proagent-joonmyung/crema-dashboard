@@ -20,7 +20,11 @@ pnpm dev
 - pnpm dev:worker와 pnpm dev:preview도 같은 cf dev 서버를 시작합니다. 출력된 주소의 / 에서 샘플과 실시간 서울·고양을 선택합니다. 샘플은 고정된 날씨와 가상 일정입니다.
 - pnpm build는 cf build와 TypeScript 검사입니다. APK 배포 페이지를 포함하려면 먼저 pnpm build:apk를 실행합니다.
 - apps/worker/public에 Carta.apk, Probe.apk, release.json과 download.html이 생성됩니다. 키는 사용자 홈의 .config/crema-dashboard에 최초 생성됩니다. 해당 디렉터리를 안전하게 백업하고 다른 장비에서 같은 앱을 업데이트할 때 키를 새로 만들지 마세요.
-- Worker 이름은 crema-dashboard입니다. 배포 승인 후에만 apps/worker에서 pnpm exec cf auth whoami로 계정을 확인하고 기존 동명 Worker가 없는지 확인합니다. 루트의 pnpm deploy:worker가 APK 빌드, 검사, cf deploy를 실행합니다. 배포 전 Access 정책과 기기 인증 호환성을 확인합니다. 이 저장소는 배포하지 않았습니다.
+- 운영 Worker는 crema-dashboard이며 [crema.proagent.kr](https://crema.proagent.kr)에 직접 연결합니다. workers.dev는 비활성화했습니다. 재배포는 사용자 승인 후 proagent.kr 존이 있는 계정의 CLOUDFLARE_ACCOUNT_ID를 해당 명령에 지정하고 pnpm deploy:worker를 실행합니다.
+
+## 카르타에서 날씨 보기
+
+[다운로드](https://crema.proagent.kr/download)에서 설치한 0.2 앱의 설정에서 서버 URL에 `https://crema.proagent.kr`을 입력합니다. 접근 키는 비워 둡니다. 기본 지역은 서울이며 고양을 선택할 수 있습니다. 날씨는 기본 30분 간격으로 갱신됩니다. 실제 Google 일정 연결은 보류했습니다.
 
 ## Google Calendar
 
