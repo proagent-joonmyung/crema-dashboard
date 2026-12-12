@@ -55,7 +55,7 @@ export function layout({city,air,forecast,markets}:Data,epoch=Date.now()){
  })
  line(643,230,1414,230)
  text('24시간 예보',645,282,32);text('강수 확률  %',1280,280,21)
- text('주간 예보',645,624,32);text('강수',946,623,21);text('최저                         최고',1050,623,21,340)
+ text('주간 예보',645,624,32);text('강수',946,623,21);text('최저',1050,623,21);text('최고',1346,623,21)
  line(643,574,1414,574)
  if(f){
  const temps=f.hours.map(h=>h.temp),min=Math.min(...temps),span=Math.max(1,Math.max(...temps)-min)
