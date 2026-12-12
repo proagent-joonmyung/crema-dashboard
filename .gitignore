@@ -9,6 +9,6 @@ legacy/build.sh
 *.jks
 .env*
 .dev.vars*
-public/*.apk*
-public/release.json
+**/public/*.apk*
+**/public/release.json
 test-results

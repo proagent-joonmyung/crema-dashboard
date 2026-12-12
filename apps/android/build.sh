@@ -6,7 +6,7 @@ export PATH="$JAVA_HOME/bin:$PATH"
 sdk=${ANDROID_HOME:-$HOME/Library/Android/sdk}
 tools="$sdk/build-tools/36.0.0"
 jar="$sdk/platforms/android-36/android.jar"
-out="$PWD/../../public"
+out="$PWD/../worker/public"
 mkdir -p "$out"
 umask 077
 keys="$HOME/.config/crema-dashboard"
