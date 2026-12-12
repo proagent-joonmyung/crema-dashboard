@@ -1,0 +1,14 @@
+node_modules
+dist
+.cf
+.cloudflare
+.wrangler
+.tanstack
+legacy/build.sh
+*.p12
+*.jks
+.env*
+.dev.vars*
+public/*.apk*
+public/release.json
+test-results
