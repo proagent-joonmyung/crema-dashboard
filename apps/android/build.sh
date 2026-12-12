@@ -35,7 +35,7 @@ code=$(sed -n 's/.*versionCode="\([0-9]*\)".*/\1/p' AndroidManifest.xml)
 version=$(sed -n 's/.*versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml)
 sha=$(shasum -a 256 "$out/Carta.apk" | cut -d' ' -f1)
 probe=$(shasum -a 256 "$out/Probe.apk" | cut -d' ' -f1)
-notes="첫 독립 버전 · 서울/고양 예보, 시세, 야간 절전과 업데이트 확인"
+notes="첫 독립 버전 · 서울/고양 예보, Google Calendar, 야간 절전과 업데이트 확인"
 cat > "$out/release.json" <<JSON
 {"code":$code,"version":"$version","sha256":"$sha","notes":"$notes"}
 JSON

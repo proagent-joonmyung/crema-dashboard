@@ -70,9 +70,13 @@ public class Desk extends Activity {
         }
       };
 
-  String read(String url) throws Exception {
+  String read(String url, String key) throws Exception {
     HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
     c.setInstanceFollowRedirects(false);
+    if (!key.isEmpty()) {
+      if (!url.startsWith("https://")) throw new IOException();
+      c.setRequestProperty("Authorization", "Bearer " + key);
+    }
     c.setConnectTimeout(6000);
     c.setReadTimeout(20000);
     try {
@@ -113,6 +117,7 @@ public class Desk extends Activity {
           }
           handler.postDelayed(this, prefs.getInt("interval", 30) * 60000L);
           final int g = ++generation;
+          String key = prefs.getString("device", "");
           String url =
               base()
                   + "/api/v1/screen?city="
@@ -122,7 +127,7 @@ public class Desk extends Activity {
           new Thread(
                   () -> {
                     try {
-                      String json = read(url);
+                      String json = read(url, key);
                       JSONArray next = parse(json);
                       handler.post(
                           () -> {
@@ -247,6 +252,13 @@ public class Desk extends Activity {
     ScrollView scroll = new ScrollView(this);
     scroll.addView(box);
     EditText url = field(box, "서버 URL (HTTPS 또는 사설망 HTTP)", base());
+    EditText token = field(box, "일정 접근 키 (HTTPS 전용, 비워두면 기존 키 유지)", "");
+    token.setInputType(
+        android.text.InputType.TYPE_CLASS_TEXT
+            | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+    CheckBox forget = new CheckBox(this);
+    forget.setText("저장한 접근 키 및 일정 삭제");
+    box.addView(forget);
     EditText interval = field(box, "갱신 간격 (5~1440분)", String.valueOf(prefs.getInt("interval", 30)));
     EditText night =
         field(
@@ -285,6 +297,13 @@ public class Desk extends Activity {
                                 .matches(
                                     "(10[.][0-9]+|192[.]168|172[.](1[6-9]|2[0-9]|3[01]))[.][0-9]+[.][0-9]+"))))
                   throw new Exception();
+                String key = token.getText().toString().trim();
+                if (forget.isChecked()) key = "";
+                else if (key.isEmpty() && s.equals(base())) key = prefs.getString("device", "");
+                if (!key.isEmpty() && (!s.startsWith("https://") || key.length() < 32)) {
+                  toast("HTTPS 주소와 32자 이상 접근 키가 필요합니다");
+                  return;
+                }
                 int minutes = Integer.parseInt(interval.getText().toString());
                 String[] range = night.getText().toString().split("-", -1);
                 int a = Integer.parseInt(range[0]), b = Integer.parseInt(range[1]);
@@ -296,9 +315,16 @@ public class Desk extends Activity {
                     || minutes < 5
                     || minutes > 1440) throw new Exception();
                 generation++;
+                if (!base().equals(s)
+                    || !key.equals(prefs.getString("device", ""))
+                    || forget.isChecked()) {
+                  scene = null;
+                  prefs.edit().remove("scene").apply();
+                }
                 prefs
                     .edit()
                     .putString("base", s)
+                    .putString("device", key)
                     .putInt("interval", minutes)
                     .putInt("start", a)
                     .putInt("end", b)
@@ -324,7 +350,7 @@ public class Desk extends Activity {
     new Thread(
             () -> {
               try {
-                JSONObject release = new JSONObject(read(server + "/release.json"));
+                JSONObject release = new JSONObject(read(server + "/release.json", ""));
                 int version = release.getInt("code");
                 if (version
                     <= getPackageManager().getPackageInfo(getPackageName(), 0).versionCode) {
