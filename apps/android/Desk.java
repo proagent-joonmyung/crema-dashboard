@@ -163,6 +163,22 @@ public class Desk extends Activity {
     super.onPause();
   }
 
+  void loadSample() {
+    try {
+      BufferedReader reader = new BufferedReader(
+          new InputStreamReader(getAssets().open("sample.json"), "UTF-8"));
+      try {
+        scene = parse(reader.readLine());
+        status = "";
+      } finally {
+        reader.close();
+      }
+    } catch (Exception e) {
+      scene = null;
+      status = "샘플 읽기 실패";
+    }
+  }
+
   public void onCreate(Bundle b) {
     super.onCreate(b);
     prefs = getPreferences(0);
@@ -172,6 +188,7 @@ public class Desk extends Activity {
     } catch (Exception ignored) {
       scene = null;
     }
+    if (base().isEmpty()) loadSample();
     panel =
         new View(this) {
           Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -222,7 +239,7 @@ public class Desk extends Activity {
         (v, e) -> {
           if (e.getAction() == MotionEvent.ACTION_UP) {
             float x = e.getX() * 1448 / v.getWidth();
-            if (scene != null && x >= 1100 && x < 1300 && e.getY() * 1072 / v.getHeight() < 90)
+            if (!base().isEmpty() && scene != null && x >= 1100 && x < 1300 && e.getY() * 1072 / v.getHeight() < 90)
               fetch.run();
             else v.performClick();
           }
@@ -251,7 +268,7 @@ public class Desk extends Activity {
     box.setOrientation(LinearLayout.VERTICAL);
     ScrollView scroll = new ScrollView(this);
     scroll.addView(box);
-    EditText url = field(box, "서버 URL (HTTPS 또는 사설망 HTTP)", base());
+    EditText url = field(box, "서버 URL (비우면 오프라인 예시)", base());
     EditText token = field(box, "일정 접근 키 (HTTPS 전용, 비워두면 기존 키 유지)", "");
     token.setInputType(
         android.text.InputType.TYPE_CLASS_TEXT
@@ -287,7 +304,7 @@ public class Desk extends Activity {
               try {
                 String s = url.getText().toString().trim().replaceAll("/+$", "");
                 URI u = new URI(s);
-                if (u.getHost() == null
+                if (!s.isEmpty() && (u.getHost() == null
                     || u.getUserInfo() != null
                     || u.getQuery() != null
                     || u.getFragment() != null
@@ -295,7 +312,7 @@ public class Desk extends Activity {
                         || ("http".equals(u.getScheme())
                             && u.getHost()
                                 .matches(
-                                    "(10[.][0-9]+|192[.]168|172[.](1[6-9]|2[0-9]|3[01]))[.][0-9]+[.][0-9]+"))))
+                                    "(10[.][0-9]+|192[.]168|172[.](1[6-9]|2[0-9]|3[01]))[.][0-9]+[.][0-9]+")))))
                   throw new Exception();
                 String key = token.getText().toString().trim();
                 if (forget.isChecked()) key = "";
@@ -331,6 +348,7 @@ public class Desk extends Activity {
                     .putBoolean("keep", keep.isChecked())
                     .putBoolean("goyang", city.isChecked())
                     .apply();
+                if (s.isEmpty()) loadSample();
                 panel.setKeepScreenOn(keep());
                 d.dismiss();
                 fetch.run();

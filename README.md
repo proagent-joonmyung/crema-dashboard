@@ -41,3 +41,7 @@ Google Cloud 개인 프로젝트에서 Calendar API를 켜고 OAuth 클라이언
 4. 업데이트할 때 AndroidManifest.xml의 versionCode와 versionName을 올리고 build.sh의 변경 내역을 수정합니다. 앱 설정의 업데이트 확인은 저장된 HTTPS 서버를 사용합니다. 확인 후 다운로드하고 SHA-256, 패키지명, 버전, 서명을 검증해 Android 설치 화면을 엽니다.
 
 기존 앱은 별도 패키지로 유지합니다. legacy/server.py와 원본 APK는 기존 LAN 방식으로만 동작합니다. 원본 빌드 스크립트는 자격 증명이 포함되어 로컬 legacy에만 남겼습니다. 옛 서명키 없이 같은 패키지를 다른 키로 교체하려면 삭제 후 재설치가 필요할 수 있습니다.
+
+## 오프라인 시험
+
+0.2부터 서버 URL을 비우면 내장 예시를 표시합니다. 시계와 기기 상태만 실시간이며 날씨와 일정은 고정 예시입니다. 열린서재에서 Carta.apk를 설치하고 Crema Dashboard를 실행합니다. 기존 Carta Desk는 유지합니다.

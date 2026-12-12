@@ -24,6 +24,11 @@ build(){
  javac -encoding UTF-8 -source 8 -target 8 -classpath "$jar" -d "$dir/classes" "$3"
  "$tools/d8" --min-api 14 --lib "$jar" --output "$dir" "$dir"/classes/app/crema/*/*.class
  "$tools/aapt" package -f -M "$dir/AndroidManifest.xml" -I "$jar" -F "$dir/base.apk"
+ if [[ "$1" == Carta ]]; then
+   mkdir "$dir/assets"
+   node sample.mjs > "$dir/assets/sample.json"
+   (cd "$dir" && zip -q base.apk assets/sample.json)
+ fi
  zip -qj "$dir/base.apk" "$dir/classes.dex"
  "$tools/apksigner" sign --ks "$keys/release.p12" --ks-pass "file:$keys/password" --out "$dir/$1.apk" "$dir/base.apk"
  "$tools/apksigner" verify --min-sdk-version 14 --verbose "$dir/$1.apk"
@@ -35,7 +40,7 @@ code=$(sed -n 's/.*versionCode="\([0-9]*\)".*/\1/p' AndroidManifest.xml)
 version=$(sed -n 's/.*versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml)
 sha=$(shasum -a 256 "$out/Carta.apk" | cut -d' ' -f1)
 probe=$(shasum -a 256 "$out/Probe.apk" | cut -d' ' -f1)
-notes="첫 독립 버전 · 서울/고양 예보, Google Calendar, 야간 절전과 업데이트 확인"
+notes="오프라인 예시 화면 추가 · 서울/고양 예보, Google Calendar, 야간 절전과 업데이트 확인"
 cat > "$out/release.json" <<JSON
 {"code":$code,"version":"$version","sha256":"$sha","notes":"$notes"}
 JSON
