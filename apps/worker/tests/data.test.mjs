@@ -97,3 +97,27 @@ test("calendar stays private and returns only KST time and title", async (t) => 
     { title: "meeting", start: "2026-12-13T08:00", allDay: false },
   ]);
 });
+test("unlinked calendar handles Seoul midnight, leap days and six weeks", () => {
+  for (const [iso, month, last] of [
+    ["2024-02-28T15:00Z", "2월", 29],
+    ["2026-07-31T15:00Z", "8월", 31],
+    ["2026-12-31T15:00Z", "1월", 31],
+  ]) {
+    const marks = layout(sample, Date.parse(iso));
+    assert.ok(marks.some(([s]) => s === month));
+    const dates = marks.filter(
+      ([s, x, y]) => x < 600 && y > 700 && /^\d+$/.test(s),
+    );
+    assert.deepEqual(
+      dates.map(([s]) => +s),
+      Array.from({ length: last }, (_, i) => i + 1),
+    );
+    const today = marks.find(([s, x, y]) => s === "@" && x < 600 && y > 700);
+    assert.ok(today);
+    const day = dates[iso.startsWith("2024") ? 28 : 0];
+    assert.ok(
+      Math.abs(today[1] - day[1]) < 22 && Math.abs(today[2] - day[2]) < 16,
+    );
+    assert.ok(dates.at(-1)[2] < 1055);
+  }
+});

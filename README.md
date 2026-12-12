@@ -1,8 +1,8 @@
 # Crema Dashboard
 
-크레마 카르타 가로 화면에 시계, 날씨, 대기질과 Google Calendar 일정을 표시합니다. 새 앱은 Cloudflare Worker에 직접 연결합니다. 맥은 개발과 서명에만 필요합니다.
+크레마 카르타 가로 화면에 시계, 날씨, 대기질과 월간 달력을 표시합니다. Google Calendar를 연결한 경우 달력 자리에 일정을 표시합니다. 새 앱은 Cloudflare Worker에 직접 연결합니다. 맥은 개발과 서명에만 필요합니다.
 
-![저장된 서울 예보와 예시 일정](docs/preview.png)
+![저장된 서울 예보와 월간 달력](docs/preview.png)
 
 ## 개발
 

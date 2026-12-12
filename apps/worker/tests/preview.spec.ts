@@ -8,7 +8,7 @@ test("Carta panel", async ({ page }, info) => {
     height: 1072,
   });
   await expect(page.getByLabel("배율")).toBeEnabled();
-  await expect(panel).toContainText("다가오는 일정");
+  await expect(panel).toContainText("12월");
   await expect(panel).not.toContainText("BTC");
   await panel.screenshot({ path: info.outputPath("carta.png") });
   await page.getByLabel("배율").press("ArrowLeft");
@@ -47,7 +47,7 @@ test("calendar key goes only in the API header", async ({ page }) => {
   });
   await page.goto("/");
   await page.getByLabel("데이터").selectOption("seoul");
-  await expect(page.locator("svg")).toContainText("Google Calendar 연결 필요");
+  await expect(page.locator("svg")).toContainText(/\d+월\d+년일월화수목금토/);
   await page.getByLabel("기기 접근 키").fill("test-device");
   await page.getByRole("button", { name: "일정 연결" }).click();
   await expect(page.locator("svg")).toContainText("남은 일정이 없습니다");

@@ -10,14 +10,7 @@ type Data = Omit<typeof snapshot, "forecast" | "air"> &
   };
 const sample: Data = {
   ...snapshot,
-  schedule: {
-    state: "ready",
-    events: [
-      { title: "아침 산책", start: "2026-12-13T08:00", allDay: false },
-      { title: "주간 계획 정리", start: "2026-12-13T10:30", allDay: false },
-      { title: "친구와 점심", start: "2026-12-13T12:00", allDay: false },
-    ],
-  },
+  schedule: { state: "locked", events: [] },
 };
 import "./style.css";
 export const Route = createFileRoute("/")({ component: Preview });
