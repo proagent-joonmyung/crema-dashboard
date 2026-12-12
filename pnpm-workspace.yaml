@@ -1,1 +1,2 @@
-packages: ["apps/*"]
+packages: [ "apps/*" ]
+allowBuilds: {workerd: true}
